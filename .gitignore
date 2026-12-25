@@ -1,4 +1,13 @@
-env/
+# Python
 __pycache__/
-*.jpg
+*.pyc
+
+# Runtime output - never commit
+runs/
+memory/
+frame.jpg
+test.jpg
+*.log
+
+# Secrets
 .env
