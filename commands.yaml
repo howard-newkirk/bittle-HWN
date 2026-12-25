@@ -1,0 +1,192 @@
+# config/commands.yaml
+# The universal command catalog for Bittle X (OpenCat firmware on BiBoard V1).
+#
+# This is the single source of truth for what Claude may make the dog do.
+# The tool registry builds Claude's tools from the `allowed: true` entries;
+# anything not listed here (or marked allowed: false) can never be sent.
+#
+# Token rules (from Petoi's serial protocol):
+#   k<name>   run a built-in skill, e.g. ksit, kwkF
+#   ...F / ...L / ...R   gait direction: forward / left / right (right mirrors left)
+#   m<joint> <angle>     move one joint; joint 0 is the head (pan)
+#   d                    rest (servos relax)
+#
+# Gaits keep looping until another command arrives, so every gait is run for
+# a fixed time and then followed by `stop_token`.
+#
+# `calibration` fields are filled in from measurements (tape clock / camera).
+# Leave them null until measured; Claude is told the values are estimates.
+
+version: 1
+stop_token: kbalance        # sent after every gait to stop and settle
+settle_seconds: 1.0         # pause after stopping before the next command
+
+limits:
+  max_gait_seconds: 3.0
+  max_turn_seconds: 2.5
+  min_seconds: 0.3
+
+# ---------------------------------------------------------------------------
+# LOCOMOTION - moving the body. Each takes `seconds`.
+# ---------------------------------------------------------------------------
+locomotion:
+  walk_forward:
+    token: kwkF
+    allowed: true
+    description: Walk straight ahead. Default forward gait.
+    calibration: {cm_per_s: null, drift_deg_per_s: null}
+
+  crawl_forward:
+    token: kcrF
+    allowed: true
+    description: Slow, low, very stable forward crawl. Use for precise short moves.
+    calibration: {cm_per_s: null, drift_deg_per_s: null}
+
+  trot_forward:
+    token: ktrF
+    allowed: true
+    description: Faster forward trot. Less stable; avoid on soft surfaces.
+    calibration: {cm_per_s: null, drift_deg_per_s: null}
+
+  walk_backward:
+    token: kbk
+    allowed: true
+    description: Walk straight backward.
+    calibration: {cm_per_s: null, drift_deg_per_s: null}
+
+# ---------------------------------------------------------------------------
+# TURNING - every turn is an arc (the dog travels while it rotates).
+# "left"/"right" are from the DOG's point of view.
+# ---------------------------------------------------------------------------
+turning:
+  walk_left:
+    token: kwkL
+    allowed: true
+    description: Walk forward while curving left. Wide arc.
+    calibration: {deg_per_s: null, cm_per_s: null}
+  walk_right:
+    token: kwkR
+    allowed: true
+    description: Walk forward while curving right. Wide arc.
+    calibration: {deg_per_s: null, cm_per_s: null}
+
+  crawl_left:
+    token: kcrL
+    allowed: true
+    description: Crawl while curving left. Slower, tighter, more stable.
+    calibration: {deg_per_s: null, cm_per_s: null}
+  crawl_right:
+    token: kcrR
+    allowed: true
+    description: Crawl while curving right.
+    calibration: {deg_per_s: null, cm_per_s: null}
+
+  back_left:
+    token: kbkL
+    allowed: true
+    description: Back up while curving left. Often the tightest turn.
+    calibration: {deg_per_s: null, cm_per_s: null}
+  back_right:
+    token: kbkR
+    allowed: true
+    description: Back up while curving right.
+    calibration: {deg_per_s: null, cm_per_s: null}
+
+  trot_left:
+    token: ktrL
+    allowed: true       # fast; less precise than walk/crawl
+    description: Trot while curving left.
+    calibration: {deg_per_s: null, cm_per_s: null}
+  trot_right:
+    token: ktrR
+    allowed: true
+    description: Trot while curving right.
+    calibration: {deg_per_s: null, cm_per_s: null}
+
+  step_in_place:
+    token: kvtF
+    allowed: true
+    description: March on the spot. Does not turn; useful as a "thinking" fidget.
+
+# Composite turns: sequences of the moves above, run back to back.
+# Used to turn more tightly than any single gait. Test the direction first.
+composite:
+  three_point_left:
+    allowed: false      # enable once tested on the tape clock
+    description: Tight left turn by alternating a back-left and a forward-right arc.
+    sequence:
+      - {move: back_left, seconds: 1.0}
+      - {move: walk_right, seconds: 1.0}
+  three_point_right:
+    allowed: false
+    description: Tight right turn, mirror of three_point_left.
+    sequence:
+      - {move: back_right, seconds: 1.0}
+      - {move: walk_left, seconds: 1.0}
+
+# ---------------------------------------------------------------------------
+# HEAD - look around without moving the body (joint 0).
+# ---------------------------------------------------------------------------
+head:
+  look:
+    token_template: "m0 {angle}"
+    allowed: true
+    description: Pan the head. 0 = straight ahead, positive = one side, negative = the other.
+    angle_range: [-45, 45]   # conservative; widen after testing
+    named:
+      center: 0
+      left: 40               # check which sign is the dog's left and swap if needed
+      right: -40
+
+# ---------------------------------------------------------------------------
+# POSTURES - hold a pose. No movement across the floor.
+# ---------------------------------------------------------------------------
+postures:
+  stand:   {token: kbalance, allowed: true,  description: Neutral balanced stand. Also the stop pose.}
+  sit:     {token: ksit,     allowed: true,  description: Sit.}
+  rest:    {token: d,        allowed: true,  description: Lie down and relax servos. Use at the end of a run.}
+  stretch: {token: kstr,     allowed: true,  description: Stretch pose.}
+  butt_up: {token: kbuttUp,  allowed: true,  description: Play bow (front down, rear up).}
+  calib:   {token: kcalib,   allowed: false, description: Calibration pose - never during agent runs.}
+  zero:    {token: kzero,    allowed: false, description: All joints at zero - setup only.}
+
+# ---------------------------------------------------------------------------
+# EXPRESSIVE - short stationary behaviors for personality.
+# ---------------------------------------------------------------------------
+expressive:
+  hi:        {token: khi,  allowed: true,  description: Wave hello with a front paw.}
+  check:     {token: kck,  allowed: true,  description: Look around / check. Verify what it does on your dog.}
+  play_dead: {token: kpd,  allowed: true, description: Play dead.}
+  pee:       {token: kpee, allowed: true, description: Lift a back leg.}
+  pushup:    {token: kpu,  allowed: true, description: Push-ups.}
+
+# ---------------------------------------------------------------------------
+# TRICKS - acrobatics. Allowed now that nothing is mounted on the dog's back,
+# but with guard rails: they need clear space and a hard landing can wear the
+# servos, so the runner rate-limits them and Claude must check the space first.
+# Set allowed: false here again if anything is ever mounted on the dog.
+# ---------------------------------------------------------------------------
+tricks:
+  rules:
+    max_per_run: 2            # runner refuses more than this per agent run
+    min_seconds_between: 10
+    require_clear_radius_cm: 40   # Claude must confirm open floor in the overhead view
+    surface: soft preferred   # rug/carpet, not hard wood or tile
+  backflip:        {token: kbf,        allowed: true, description: Backflip. Needs open space behind the dog.}
+  roll:            {token: krlL,       allowed: true, description: Roll over sideways.}
+  one_hand_pushup: {token: kpu1,       allowed: true, description: One-handed pushup. Often tips over.}
+  recover:         {token: krc,        allowed: true, description: Self-right after falling over. Use if the dog is on its side or back.}
+  climb:           {token: kclimbCeil, allowed: false, description: Ceiling-climb routine. Only meaningful with a ceiling or wall; leave off.}
+
+# ---------------------------------------------------------------------------
+# NEVER - blocked for Claude, whatever the prompt says.
+# ---------------------------------------------------------------------------
+blocked:
+  - {token: g,      reason: gyro toggle - system setting, not for Claude}
+  - {token: kcalib, reason: calibration pose}
+  - {token: kzero,  reason: setup pose}
+
+# ---------------------------------------------------------------------------
+# UNTESTED - in the firmware but meaning unknown. Test by hand before allowing.
+# ---------------------------------------------------------------------------
+untested: [kbdF, khlw, kmhF, kmhL, kpcF, kphF, kphL, kfd, kff, kjy, krt, kstp, kts]

@@ -1,0 +1,21 @@
+# config/robot.yaml - how to reach the dog.
+# Fill in / check every value marked FILL IN. Everything else has a sensible default.
+
+# FILL IN: the dog's Bluetooth MAC (from `bluetoothctl devices`). Yours is below.
+bluetooth_mac: "84:1F:E8:E7:FB:BE"
+
+# Serial port. "auto" = USB if plugged in, else Bluetooth (/dev/rfcomm0).
+# Set to "/dev/rfcomm0" to force Bluetooth, or "/dev/ttyACM0" to force USB.
+port: auto
+
+baud: 115200
+
+# Seconds to wait after opening the port (USB resets the board; Bluetooth
+# needs a moment to connect). Raise to 3 if the first command is often ignored.
+connect_wait_s: 2.0
+
+# Seconds to wait after a stationary skill (sit, hi, ...) before the next command.
+skill_wait_s: 2.0
+
+# Where the command catalog lives.
+commands_file: config/commands.yaml

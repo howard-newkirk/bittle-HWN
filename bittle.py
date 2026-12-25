@@ -9,6 +9,7 @@ Quick test (battery ON, USB plugged in, dog on the floor):
 """
 
 import glob
+import os
 import time
 
 import serial
@@ -43,10 +44,18 @@ MAX_TURN_S = 2.0
 
 
 def find_port():
-    ports = sorted(glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*"))
-    if not ports:
-        raise RuntimeError("No Bittle serial port found. Is the USB cable plugged in?")
-    return ports[0]
+    """BITTLE_PORT env var wins; else USB if plugged in; else Bluetooth (rfcomm)."""
+    if os.environ.get("BITTLE_PORT"):
+        return os.environ["BITTLE_PORT"]
+    usb = sorted(glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*"))
+    if usb:
+        return usb[0]
+    bt = sorted(glob.glob("/dev/rfcomm*"))
+    if bt:
+        return bt[0]
+    raise RuntimeError(
+        "No Bittle port found. Plug in USB, or bind Bluetooth with: "
+        "sudo rfcomm bind 0 <BITTLE_MAC> 1")
 
 
 class Bittle:

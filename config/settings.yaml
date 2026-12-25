@@ -1,0 +1,28 @@
+# config/settings.yaml - how agent runs behave. Behaviors can override budgets.
+
+model: claude-sonnet-5-5
+max_tokens: 1024
+
+# Default budget for a run (a behavior.yaml can set its own).
+default_budget:
+  max_steps: 30
+  max_seconds: 300
+
+# Where each run's frames and log are saved (gitignored).
+runs_dir: runs
+
+# Talking. When false, `say` just prints the text instead of speaking.
+# Turn on once a speaker is connected (see bittle/voice/speak.py).
+voice_enabled: false
+
+# Hours when behaviors started by triggers (webhook, schedule) stay quiet:
+# no speaking and no walking. Manual `python -m bittle run` ignores this.
+quiet_hours: "22:00-07:00"
+
+# Webhook server (python -m bittle serve).
+webhook:
+  host: 0.0.0.0
+  port: 8080
+  # FILL IN: a shared secret so random devices on your network can't trigger runs.
+  # Send it as the header  X-Bittle-Token: <token>
+  token: "change-me"

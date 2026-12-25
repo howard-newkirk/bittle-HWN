@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Runtime output - never commit
 runs/
@@ -8,6 +9,9 @@ memory/
 frame.jpg
 test.jpg
 *.log
+
+# Voices (large downloads)
+voices/
 
 # Secrets
 .env

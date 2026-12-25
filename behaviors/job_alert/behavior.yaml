@@ -1,0 +1,24 @@
+# behaviors/job_alert/behavior.yaml
+# React when a long-running job finishes. Started by a webhook:
+#
+#   python -m bittle serve        # on the Pi
+#
+#   # from any machine, when the job ends:
+#   curl -X POST http://bittle.local:8080/trigger/job_alert \
+#        -H "X-Bittle-Token: <your token>" -H "Content-Type: application/json" \
+#        -d '{"job": "assembly run 42", "status": "ok"}'
+#
+# Test without a webhook:
+#   python -m bittle run job_alert --trigger '{"job": "test", "status": "failed"}'
+
+description: Celebrate or mope when a job finishes (webhook-triggered).
+
+tools: [look, turn, head, pose, trick, say]
+context: [room]
+
+budget:
+  max_steps: 10
+  max_seconds: 90
+
+default_goal: React to the finished job described in the trigger.
+respect_quiet_hours: true

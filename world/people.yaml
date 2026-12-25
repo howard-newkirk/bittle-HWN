@@ -1,0 +1,19 @@
+# world/people.yaml - who the dog may greet.
+#
+# FILL IN: only people who have agreed to be included.
+# Keep descriptions general and harmless (they are sent to Claude with images).
+#   description: how they tend to look from above - hair, usual clothes, height
+#   greeting:    how the dog should greet them (tone, name to use)
+#   opted_in:    must be true, or the greeter ignores this person
+#
+# Guests are never identified; the greeter just says hello to anyone else.
+
+tyler:
+  description: Tall, short dark hair. Often wears a grey hoodie.
+  greeting: Enthusiastic. Use "Tyler". A wave (hi) and a short welcome.
+  opted_in: true
+
+# example_person:
+#   description: Medium height, long hair, usually in a ponytail.
+#   greeting: Calm and friendly.
+#   opted_in: false

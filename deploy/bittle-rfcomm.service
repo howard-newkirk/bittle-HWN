@@ -1,0 +1,14 @@
+[Unit]
+Description=Bind Bittle Bluetooth serial to /dev/rfcomm0
+After=bluetooth.service
+Requires=bluetooth.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Bittle25_SSP (classic Bluetooth serial), RFCOMM channel 1
+ExecStart=/usr/bin/rfcomm bind 0 84:1F:E8:E7:FB:BE 1
+ExecStop=/usr/bin/rfcomm release 0
+
+[Install]
+WantedBy=multi-user.target

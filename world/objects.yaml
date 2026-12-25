@@ -1,0 +1,24 @@
+# world/objects.yaml - things on the floor Claude should recognise.
+#
+# FILL IN: objects you'll use as targets (go to, fetch, find my keys).
+# For each:
+#   look:       colour, shape and size as seen from above (required)
+#   movable:    true if it moves around (Claude should search for it), false if fixed
+#   notes:      anything that helps or warns (shiny, easy to confuse with...)
+#
+# Pick target colours that DON'T match the dog's yellow head marker.
+
+red_ball:
+  look: Bright red ball about the size of a tennis ball.
+  movable: true
+  notes: Good first target - high contrast on wood and on the rug.
+
+shoe:
+  look: A dark running shoe, about 30 cm long.
+  movable: true
+  notes: null
+
+keys:
+  look: Small metal key ring with a blue fob.
+  movable: true
+  notes: Small from above; may need a closer look or higher resolution.

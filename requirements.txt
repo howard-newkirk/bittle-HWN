@@ -1,5 +1,9 @@
+# pip packages for ~/bittle-env (create it with --system-site-packages).
+# Camera (picamera2) and OpenCV come from apt:
+#   sudo apt install -y python3-picamera2 python3-opencv python3-serial
 anthropic
 pyserial
 pyyaml
 requests
 flask
+pytest

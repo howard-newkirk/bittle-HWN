@@ -1,0 +1,28 @@
+# world/places.yaml - named spots Claude can be sent to ("go to the desk").
+#
+# FILL IN: one entry per spot you'll want to use. For each:
+#   description: how to recognise it in the overhead image (required)
+#   image_hint:  rough position in the frame - top-left, centre, bottom-right... (required)
+#   floor_cm:    [x, y] in centimetres once the floor is calibrated (leave null for now)
+#
+# Keep names short and lowercase with underscores; they become words Claude uses.
+
+home_spot:
+  description: The tape X where the dog starts and parks after every run.
+  image_hint: bottom-left, next to the turn clock
+  floor_cm: null
+
+rug_center:
+  description: The middle of the grey rug.
+  image_hint: centre
+  floor_cm: null
+
+door:
+  description: The doorway opening.
+  image_hint: top-centre
+  floor_cm: null
+
+desk:
+  description: In front of the desk, just clear of the chair legs.
+  image_hint: right side
+  floor_cm: null

@@ -1,0 +1,19 @@
+# config/camera.yaml - the fixed overhead camera.
+
+# Frame size sent to Claude. 1024x576 keeps calls fast and cheap.
+# Raise to 1536x864 if Claude struggles to see small objects.
+width: 1024
+height: 576
+
+# Image orientation. Your current mount needs a 180-degree rotation (both true).
+# FILL IN after mounting: take `python -m bittle snapshot`, open frame.jpg,
+# and set both to false if it comes out upside down.
+hflip: true
+vflip: true
+
+# Seconds to let autofocus and exposure settle after the camera starts.
+warmup_s: 1.5
+
+# Floor calibration written by scripts/calibrate_floor.py (not built yet).
+# Leave as null until the 1 m tape square is laid and calibrated.
+floor_homography: null      # e.g. world/calibration/floor_homography.json

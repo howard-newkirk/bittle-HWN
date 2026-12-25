@@ -1,0 +1,19 @@
+# behaviors/go_to/behavior.yaml
+# Walk to a named object or place and stop beside it.
+#   python -m bittle run go_to --goal "the red ball"
+#   python -m bittle run go_to --goal "the desk"
+
+description: Walk to an object or place and stop right next to it.
+
+# Tools Claude may use in this behavior (see bittle/tools/registry.py).
+tools: [look, move, turn, head, pose, say]
+
+# World files to include: room, places, objects, people.
+context: [room, places, objects]
+
+budget:
+  max_steps: 40
+  max_seconds: 600
+
+default_goal: null          # always pass --goal
+respect_quiet_hours: true   # only matters when started by a trigger
