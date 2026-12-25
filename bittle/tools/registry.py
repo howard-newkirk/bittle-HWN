@@ -160,8 +160,10 @@ class Registry:
         lo, hi = self.head_cfg.get("angle_range", [-45, 45])
         named = self.head_cfg.get("named", {})
         return {"name": "head",
-                "description": f"Pan your head without moving your body. Named: {sorted(named)}, "
-                               f"or an angle from {lo} to {hi} (0 = straight ahead).",
+                "description": f"Pan your head without moving your body. This does NOT change the "
+                               f"overhead camera view; use it for expression or to face someone. "
+                               f"Named: {sorted(named)}, or an angle from {lo} to {hi} "
+                               f"(0 = straight ahead).",
                 "input_schema": {"type": "object", "properties": {
                     "direction": {"type": "string", "enum": sorted(named)},
                     "angle": {"type": "integer", "minimum": lo, "maximum": hi}}}}
